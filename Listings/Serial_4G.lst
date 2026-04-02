@@ -1,0 +1,184 @@
+C51 COMPILER V9.54   SERIAL_4G                                                             04/08/2025 21:20:39 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE SERIAL_4G
+OBJECT MODULE PLACED IN .\Objects\Serial_4G.obj
+COMPILER INVOKED BY: E:\Keil_v5\C51\BIN\C51.EXE Serial_4G.c LARGE OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Li
+                    -stings\Serial_4G.lst) OBJECT(.\Objects\Serial_4G.obj)
+
+line level    source
+
+   1          //金角大王: 4G模块驱动,2025-03-25
+   2          #include "STC8G.h"
+   3          #include <stdio.h>
+   4          #include <stdarg.h>
+   5          #include "string.h"
+   6          #include "delay.h"
+   7          #include "Serial_4G.h"
+   8          
+   9          uint32_t Sleep_num;             //睡眠时间
+  10          uint8_t Serial_Flag = 0;
+  11          uint8_t m_4G_Len = 0;
+  12          uint8_t m_4G_i = 0;             //游标
+  13          unsigned char   m_4G_Data[255]; //数据区
+  14          unsigned char   m_GNGGA[100];   //GPS  这个数组设置255会出现异常?
+  15                  
+  16          void Serial_4G_Isr(void) interrupt 4
+  17          {       
+  18   1              unsigned char Byte;
+  19   1              if (RI)                         //检测串口1接收中断
+  20   1              {               
+  21   2                      Byte = SBUF;
+  22   2                      RI = 0;                 //清除串口1接收中断请求位       
+  23   2      //************************************************************************      
+  24   2      //判断字符串            
+  25   2                      if(Byte=='+' || Byte=='$')
+  26   2                      {
+  27   3                              memset(m_4G_Data, '\0',sizeof(m_4G_Data));      
+  28   3                              m_4G_i = 0;                                                             
+  29   3                      }
+  30   2                      m_4G_Data[m_4G_i] = Byte;
+  31   2                      m_4G_i++;
+  32   2      
+  33   2      //************************************************************************              
+  34   2                      //接收GPS消息
+  35   2                      if(m_4G_Data[1]=='G' && m_4G_Data[2]=='N' && m_4G_Data[3]=='G' && m_4G_Data[4]=='G' && m_4G_Data[5]=='A'
+             - && Serial_Flag==108)
+  36   2                      {
+  37   3                              if(Byte==0x0a)
+  38   3                              {
+  39   4                                      memset(m_GNGGA, '\0',sizeof(m_GNGGA));
+  40   4                                      memcpy(m_GNGGA, m_4G_Data, m_4G_i);     //保存数据
+  41   4                                      m_4G_Len = m_4G_i;
+  42   4                                      Serial_Flag=8;
+  43   4                              }                               
+  44   3                      }       
+  45   2      //************************************************************************      
+  46   2                      //接收TCP服务器定位周期消息: +*%:10~65535
+  47   2                      if(m_4G_Data[1]=='*' && m_4G_Data[2]=='%' && Serial_Flag==109)
+  48   2                      {               
+  49   3                              if(m_4G_i==7)
+  50   3                              {
+  51   4                                      Sleep_num=0;
+  52   4                                      Sleep_num = (m_4G_Data[3] << 24) | (m_4G_Data[4] << 16) | (m_4G_Data[5] << 8) | m_4G_Data[6];
+  53   4                                      Serial_Flag=9;
+C51 COMPILER V9.54   SERIAL_4G                                                             04/08/2025 21:20:39 PAGE 2   
+
+  54   4                              }       
+  55   3                      }
+  56   2      //************************************************************************                      
+  57   2                      //上电标识符
+  58   2                      if(m_4G_Data[1]=='N' && m_4G_Data[2]=='I' && m_4G_Data[3]=='T' && m_4G_Data[4]=='Z')
+  59   2                      {       
+  60   3                              Serial_Flag=1;
+  61   3                      }
+  62   2      //************************************************************************                      
+  63   2                      //开启TCP服务//+NETOPEN:SUCCESS
+  64   2                      if(m_4G_Data[1]=='N' && m_4G_Data[2]=='E' && m_4G_Data[3]=='T' && m_4G_Data[4]=='O' && m_4G_Data[5]=='P'
+             - && m_4G_Data[6]=='E' && m_4G_Data[7]=='N'
+  65   2                              && m_4G_Data[8]==':' && m_4G_Data[9]=='S' && m_4G_Data[10]=='U'  && m_4G_Data[11]=='C')
+  66   2                      {
+  67   3                              Serial_Flag=2;
+  68   3                      }               
+  69   2                      
+  70   2      //************************************************************************                      
+  71   2                      //开启TCP服务//ERROR: 902
+  72   2                      if(m_4G_i>=7)
+  73   2                      {
+  74   3                              if(m_4G_Data[m_4G_i-1] == '2' && m_4G_Data[m_4G_i-2] == '0' && m_4G_Data[m_4G_i-3] == '9' && m_4G_Data[
+             -m_4G_i-4] == ' '
+  75   3                                       && m_4G_Data[m_4G_i-5] == ':' && m_4G_Data[m_4G_i-6] == 'R' && m_4G_Data[m_4G_i-7] == 'O')
+  76   3                              {
+  77   4                                      Serial_Flag=4;
+  78   4                              }                       
+  79   3                      }
+  80   2      //************************************************************************                              
+  81   2                      //防止溢出
+  82   2                      if(m_4G_i>=230)
+  83   2                      {
+  84   3                              memset(m_4G_Data, '\0',sizeof(m_4G_Data));      //没找到包头则清空缓冲区
+  85   3                              m_4G_i = 0;                                                                     //游标归零
+  86   3                      }               
+  87   2      //************************************************************************      
+  88   2                              
+  89   2              }
+  90   1      }
+  91          
+  92          void Serial_4G_Init(void)       //115200bps@12.000MHz
+  93          {
+  94   1              SCON = 0x50;            //8位数据,可变波特率
+  95   1              AUXR |= 0x40;           //定时器时钟1T模式
+  96   1              AUXR &= 0xFE;           //串口1选择定时器1为波特率发生器
+  97   1              TMOD &= 0x0F;           //设置定时器模式
+  98   1              TL1 = 0xE6;                     //设置定时初始值
+  99   1              TH1 = 0xFF;                     //设置定时初始值
+ 100   1              ET1 = 0;                        //禁止定时器中断
+ 101   1              TR1 = 1;                        //定时器1开始计时
+ 102   1              ES = 1;                         //使能串口1中断
+ 103   1              
+ 104   1              Serial_Flag=0;
+ 105   1              m_4G_i = 0;     
+ 106   1              memset(m_4G_Data, '\0',sizeof(m_4G_Data));
+ 107   1      }
+ 108          
+ 109          void Serial_TX(unsigned char Byte)
+ 110          {
+ 111   1          SBUF = Byte;
+ 112   1          while(TI==0);
+ 113   1          TI = 0;
+C51 COMPILER V9.54   SERIAL_4G                                                             04/08/2025 21:20:39 PAGE 3   
+
+ 114   1      }
+ 115          
+ 116          //发送AT命令,参数:AT指令;要查询的返回值
+ 117          void Serial_SendString(char *String)
+ 118          {
+ 119   1              uint8_t i;
+ 120   1      
+ 121   1              for(i=0; String[i]!='\0';i++)
+ 122   1              {
+ 123   2                      Serial_TX(String[i]);
+ 124   2              }       
+ 125   1              Serial_TX(0x0d);
+ 126   1              Serial_TX(0x0A);        //发送新行
+ 127   1      }
+ 128          
+ 129          
+ 130          unsigned long GetPow(unsigned long x,unsigned char y)
+ 131          {
+ 132   1              unsigned long t=1;
+ 133   1              while(y--)
+ 134   1              {
+ 135   2                      t=t*x;
+ 136   2              }
+ 137   1              return t;
+ 138   1      }
+ 139          
+ 140          void Serial_Num(unsigned long d,unsigned char len)
+ 141          {
+ 142   1              unsigned char i;
+ 143   1              for(i=0;i<len;i++)
+ 144   1              {
+ 145   2                      Serial_TX(d/GetPow(10,len-i-1)%10 + '0');
+ 146   2              }
+ 147   1              Serial_TX("30");
+*** WARNING C214 IN LINE 147 OF Serial_4G.c: 'Argument': conversion: pointer to non-pointer
+ 148   1      }
+ 149          
+ 150          
+ 151          
+ 152          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    861    ----
+   CONSTANT SIZE    =      3    ----
+   XDATA SIZE       =    362      19
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  1 WARNING(S),  0 ERROR(S)

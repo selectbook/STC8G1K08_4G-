@@ -1,0 +1,333 @@
+C51 COMPILER V9.54   MAIN                                                                  04/10/2025 12:43:18 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: E:\Keil_v5\C51\BIN\C51.EXE main.c LARGE OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listing
+                    -s\main.lst) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          /*
+   2          ½ð½Ç´óÍõ:QQ584220308 2025-04-01
+   3          MCUÊ¹ÓÃ STC8G1K08A 8¸öÒý½Å
+   4          Ö¸Ê¾µÆËµÃ÷:
+   5          */
+   6          
+   7          #include "STC8G.h"
+   8          #include "Delay.h"
+   9          #include "Serial_4G.h"
+  10          #include "AD.h"
+  11          #include <stdio.h>
+  12          #include <stdarg.h>
+  13          #include "string.h"
+  14          #include "intrins.h"
+  15          
+  16          //4G
+  17          #define ATE0                    "ATE0"                                                                                                  //¹Ø±Õ»ØÏÔ
+  18          #define APN                     "AT+QICSGP=1,1,\"cmnbiot\",\"\",\"\""                                   //ÅäÖÃAPN
+  19          #define NEWOPEN                 "AT+NETOPEN"                                                                                    //¿ªÆôÒÆ¶¯ÍøÂç
+  20          #define NEWOPEN_STOP    "AT+NETCLOSE"                                                                                   //¹Ø±ÕÒÆ¶¯ÍøÂç
+  21          
+  22          #define URL                     "AT+CIPOPEN=1,\"TCP\",\"47.93.190.155\",19730"                          //URLºÍ¶Ë¿Ú
+  23          #define TCP_READY       "AT+CIPSEND=1"                                                                                          //ÇëÇóÊäÈëºó,ÊäÈëÏûÏ¢
+  24          #define TCP_SEND        0x1A                                                                                                            //·¢ËÍÊý¾Ý                      
+  25          #define TCP_STOP        "AT+CIPCLOSE=1"                                                                                         //¶Ï¿ªTCP
+  26          
+  27          //GPS
+  28          #define GPS_ON                  "AT+MGPSC=1"                                                                                            //´ò¿ªGPS¿ª¹Ø
+  29          #define GPS_OFF                 "AT+MGPSC=0"                                                                                            //¹Ø±ÕGPS¿ª¹Ø
+  30          #define GPS_GPSST               "AT+GPSST"                                                                                                      //²éÑ¯GPSÊý¾Ý
+  31          #define GPS_AGNSSGET_DW "AT+AGNSSGET=pos.asrmicro.com"                                                          //ÏÂÔØÐÇÀúÊý¾Ý
+  32          #define GPS_AGNSSSET    "AT+AGNSSSET"                                                                                           //ÐÇÀúÊý¾Ý·¢ËÍÖÁGPS
+  33          //4GÄ£¿é¿ª¹Ø
+  34          #define SW_4G           P33
+  35          
+  36          uint16_t _delay;
+  37          char TX_DATA[255];
+  38          char *ID;
+  39          uint16_t GPS_OutTime;           //GPS»ñÈ¡Ê§°Ü´ÎÊý,»½ÐÑÊ±Çå¿Õ
+  40          uint8_t GPS_GET;                        //GSPÊÇ·ñÓÐÐ§
+  41          uint8_t GPS_RECV_Num;           //GPS½ÓÊÕ´ÎÊý,´óÓÚ10´Î²ÅÉÏ´«ÖÁ·þÎñÆ÷,ÒÔÃâÎÀÐÇÊýÁ¿Ì«ÉÙ,¶¨Î»²»¾«×¼
+  42          uint32_t m_num;                         //´ý»ú¼ÆÊý
+  43          uint32_t abcd;
+  44          
+  45          void led(uint8_t x)
+  46          {
+  47   1              if(x==1)P55=0;
+  48   1              else    P55=1;  
+  49   1      }
+  50          
+  51          
+  52          void GPS_4G_Init(void)
+  53          {
+  54   1      //1. ´ò¿ªÄ£¿é3¼«¹Ü¿ª¹Ø
+C51 COMPILER V9.54   MAIN                                                                  04/10/2025 12:43:18 PAGE 2   
+
+  55   1              SW_4G=1;
+  56   1              delay_ms(50);
+  57   1      //*********************************************************************************     
+  58   1      //2.ledµ¥ÉÁµÈ´ýÊÖ»ú¿¨ÐÅºÅ
+  59   1              Serial_Flag=0;
+  60   1              _delay = 60;                                                                                    //µÈ´ý60Ãë
+  61   1              while(Serial_Flag==0 && _delay>0)
+  62   1              {
+  63   2                      led(1);delay_ms(100);led(0);delay_ms(900);
+  64   2                      _delay--;
+  65   2              }
+  66   1              led(0);
+  67   1      //*********************************************************************************     
+  68   1      //3. ´ò¿ªgps,¹Ø±Õ»ØÏÔ
+  69   1              Serial_SendString(ATE0);        delay_ms(100);                          //¹Ø±Õ»ØÏÔ
+  70   1              Serial_SendString(GPS_ON);      delay_ms(500);                          //´ò¿ªGPS
+  71   1              Serial_SendString(GPS_ON);      delay_ms(500);                          //´ò¿ªGPS
+  72   1      //*********************************************************************************     
+  73   1      //4.ÏÂÔØÐÇÀúÎÄ¼þÇÒ·¢ËÍÎÄ¼þÖÁGPS
+  74   1              Serial_SendString(GPS_AGNSSGET_DW);     delay_ms(1000);
+  75   1              Serial_SendString(GPS_AGNSSSET);        delay_ms(500);  
+  76   1      //*********************************************************************************     
+  77   1      //5. ledË«ÉÁ¿ªÆôÊý¾ÝÍøÂçÖÐ
+  78   1              Serial_SendString(APN);                         delay_ms(300);          //ÅäÖÃAPN
+  79   1              Serial_Flag=0;                                                                                  //Çå¿Õ±êÖ¾Î»
+  80   1              Serial_SendString(NEWOPEN);                                                             //¿ªÆôÒÆ¶¯ÍøÂç(·µ»ØSUCCESS»òÕß902¶¼ÐÐ)
+  81   1              _delay = 60;                                                                                    //µÈ´ý60Ãë
+  82   1              while(Serial_Flag==0 && _delay>0)
+  83   1              {
+  84   2                      led(1);delay_ms(100);led(0);delay_ms(100);
+  85   2                      led(1);delay_ms(100);led(0);delay_ms(700);
+  86   2                      _delay--;
+  87   2              }
+  88   1              led(0);
+  89   1      }
+  90          
+  91          
+  92          
+  93          //ÏµÍ³´ý»ú
+  94          void MCU_SLEEP(void)
+  95          {
+  96   1      //*********************************
+  97   1      //½øÈë´ý»úÄ£Ê½
+  98   1              Serial_SendString(TCP_STOP);            delay_ms(100);  //¶Ï¿ªTCPÁ¬½Ó
+  99   1              Serial_SendString(NEWOPEN_STOP);        delay_ms(100);  //¶Ï¿ªÒÆ¶¯ÍøÂç
+ 100   1              Serial_SendString(GPS_OFF);                     delay_ms(100);  //¹Ø±ÕGPS
+ 101   1              
+ 102   1              m_num=0;
+ 103   1              EA=1;           //ËùÓÐÖÐ¶Ï²»ÄÜ¹Ø±Õ, ·ñÔòÎÞ·¨°´¼ü»½ÐÑ
+ 104   1              delay_ms(100);
+ 105   1              SW_4G = 0;      //¹Ø±Õ3¼«¹Ü
+ 106   1              while(m_num<Sleep_num)
+ 107   1              {
+ 108   2                      m_num+=19;
+ 109   2                      _nop_();
+ 110   2                      _nop_();
+ 111   2                      _nop_();
+ 112   2                      _nop_();
+ 113   2                      PCON = 0x02;                            //MCU½øÈëµôµçÄ£Ê½
+ 114   2                      _nop_();                                        //µôµç»½ÐÑºóÁ¢¼´½øÈëÖÐ¶Ïº¯Êý,È»ºó»Øµ½´Ë´¦!!
+ 115   2                      _nop_(); 
+ 116   2                      _nop_();
+C51 COMPILER V9.54   MAIN                                                                  04/10/2025 12:43:18 PAGE 3   
+
+ 117   2                      _nop_();
+ 118   2              }
+ 119   1              if(m_num==65536)                                //°´¼ü¼¤»îÉÁ4ÏÂ
+ 120   1              {
+ 121   2                      led(1);delay_ms(100);led(0);delay_ms(100);led(1);delay_ms(100);led(0);delay_ms(100);
+ 122   2                      led(1);delay_ms(100);led(0);delay_ms(100);led(1);delay_ms(100);led(0);delay_ms(100);
+ 123   2              }
+ 124   1      //*********************************
+ 125   1      //»½ÐÑ
+ 126   1              delay_ms(100);  
+ 127   1              P3M0 = 0x08; P3M1 = 0x04;  
+ 128   1              P5M0 = 0x20; P5M1 = 0x00; 
+ 129   1              GPS_OutTime=0;                                  //¶¨Î»Ê§°Ü´ÎÊýÄ¬ÈÏ0
+ 130   1              SW_4G = 0;                                              //Ä¬ÈÏ¹Ø±Õ3¼«¹Ü
+ 131   1              led(0);                                                 //Ä¬ÈÏ¹Ø±ÕLED
+ 132   1              INTCLKO = 0x10;                                 //Ê¹ÄÜ INT2 ÏÂ½µÑØÖÐ¶Ï
+ 133   1              EA = 1;                                                 //´ò¿ªËùÓÐÖÐ¶Ï
+ 134   1              WKTCL = 0xfe;                                   //Éè¶¨µôµç»½ÐÑÊ±ÖÓÔ¼Îª16Ãë»½ÐÑÒ»´Î
+ 135   1              WKTCH = 0x7f|0x80;
+ 136   1              ID = (char code *)0x1ff9;               //F7 94 C5 DA 0F F7 4B 
+ 137   1      //************************************************
+ 138   1              AD_Init();                                              //¼ì²âµçÑ¹
+ 139   1              Serial_4G_Init();                               //²¨ÌØÂÊ115200  
+ 140   1      //************************************************
+ 141   1              GPS_4G_Init();                                  //³õÊ¼»¯GPS_4GÄ£¿é,º¯ÊýÄÚ²¿´ò¿ª3¼«¹Ü
+ 142   1      }
+ 143          //P54»½ÐÑÖÐ¶Ïº¯Êý,ÓÐ°´¼ü°´ÏÂ,Ö±½Ó»½ÐÑ
+ 144          void INT2_Isr() interrupt 10 
+ 145          { 
+ 146   1              m_num=65536;
+ 147   1      } 
+ 148          
+ 149          void main(void)
+ 150          {
+ 151   1              uint8_t i,j;
+ 152   1              
+ 153   1              delay_ms(100);  
+ 154   1              P3M0 = 0x08; P3M1 = 0x04;  
+ 155   1              P5M0 = 0x20; P5M1 = 0x00; 
+ 156   1              Sleep_num=10;                                   //¶¨Î»ÖÜÆÚÄ¬ÈÏ10S
+ 157   1              GPS_OutTime=0;                                  //¶¨Î»Ê§°Ü´ÎÊýÄ¬ÈÏ0
+ 158   1              SW_4G = 0;                                              //Ä¬ÈÏ¹Ø±Õ3¼«¹Ü
+ 159   1              led(0);                                                 //Ä¬ÈÏ¹Ø±ÕLED
+ 160   1              EA = 1;                                                 //´ò¿ªËùÓÐÖÐ¶Ï
+ 161   1              INTCLKO = 0x10;                                 //Ê¹ÄÜ INT2 ÏÂ½µÑØÖÐ¶Ï
+ 162   1              WKTCL = 0xfe;                                   //Éè¶¨µôµç»½ÐÑÊ±ÖÓÔ¼Îª16Ãë»½ÐÑÒ»´Î
+ 163   1              WKTCH = 0x7f|0x80;
+ 164   1              ID = (char code *)0x1ff9;               //F7 94 C5 DA 0F F7 4B 
+ 165   1      //************************************************
+ 166   1              AD_Init();                                              //¼ì²âµçÑ¹
+ 167   1              Serial_4G_Init();                               //²¨ÌØÂÊ115200  
+ 168   1      //************************************************
+ 169   1      //³ÌÐò¸ÕÆô¶¯Ê±´®¿Ú´òÓ¡ÄãµÄÉè±¸ID
+ 170   1              Serial_TX(ID[0]);Serial_TX(ID[1]);Serial_TX(ID[2]);Serial_TX(ID[3]);
+ 171   1              Serial_TX(ID[4]);Serial_TX(ID[5]);Serial_TX(ID[6]);delay_ms(100);
+ 172   1              Serial_TX(ID[0]);Serial_TX(ID[1]);Serial_TX(ID[2]);Serial_TX(ID[3]);
+ 173   1              Serial_TX(ID[4]);Serial_TX(ID[5]);Serial_TX(ID[6]);delay_ms(100);
+ 174   1      //************************************************
+ 175   1      //³õÊ¼»¯GPS_4GÄ£¿é
+ 176   1              GPS_4G_Init();
+ 177   1      //*********************************************************************************
+ 178   1              while(1)
+C51 COMPILER V9.54   MAIN                                                                  04/10/2025 12:43:18 PAGE 4   
+
+ 179   1              {
+ 180   2      //*********************************************************************************
+ 181   2                      GPS_GET=0;                                                      //gps»ñÈ¡³É¹¦=1
+ 182   2                      Serial_Flag=108;                                        //ÉèÖÃ»ñÈ¡gps±êÖ¾Î»
+ 183   2                      delay_ms(3400);
+ 184   2                      led(1);delay_ms(500);led(0);delay_ms(100);
+ 185   2                      led(1);delay_ms(100);led(0);delay_ms(100);      
+ 186   2      //*********************************************************************************             
+ 187   2                      if(Serial_Flag!=8)                                      //GPSÄ£¿é¿ÉÄÜÒòÎª¿ÄÅö´¥Ãþµ¼ÖÂÃ»ÓÐ½ÓÊÕgpsÐÅÏ¢,ÕâÀïÎÒ°Ñgps¹Ø±ÕÖØÐÂ´ò¿ª
+ 188   2                      {       
+ 189   3                              Serial_SendString(GPS_OFF);             //¹Ø±ÕGPS
+ 190   3                              _delay = 10;
+ 191   3                              while(_delay--)                                 //LED¿ìÉÁ10´Î
+ 192   3                              {
+ 193   4                                      led(1);delay_ms(100);led(0);delay_ms(100);
+ 194   4                              }
+ 195   3                              Serial_SendString(GPS_ON);              //ÖØÐÂ´ò¿ªGPS
+ 196   3                      }
+ 197   2                      if(Serial_Flag==8)                                      //ÊÕµ½GPSÏûÏ¢
+ 198   2                      {                       
+ 199   3                              //ÊÕµ½GPSÊý¾ÝÇÒÎÞÐ§;LED 1³¤2¶Ì
+ 200   3                              led(1);delay_ms(100);led(0);delay_ms(100);
+ 201   3                              if(m_4G_Len>50)
+ 202   3                              {
+ 203   4                                      //GPSÊý¾ÝÓÐÐ§;LED 1³¤3¶Ì
+ 204   4                                      led(1);delay_ms(100);led(0);delay_ms(100);
+ 205   4                                      m_4G_Len=0;                                     //GPSÊý¾Ý³¤¶ÈÇåÁã
+ 206   4                                      GPS_RECV_Num++;                         //GPSÊý¾ÝÓÐÐ§´ÎÊý
+ 207   4                                      GPS_OutTime=0;                          //GPS³¬Ê±ÇåÁã
+ 208   4                                      if(GPS_RECV_Num>5 || Sleep_num<=180)    //³É¹¦»ñÈ¡5´ÎGPS²ÅÈÏ¶¨»ñÈ¡³É¹¦;»òÕß¶¨Î»ÖÜÆÚÐ¡ÓÚ180Ãë
+ 209   4                                      {
+ 210   5                                              GPS_RECV_Num=0;         
+ 211   5                                              GPS_GET=1;                      
+ 212   5                                      }
+ 213   4                              }
+ 214   3                      }
+ 215   2                      GPS_OutTime=GPS_OutTime+4;              //GPS³¬Ê±
+ 216   2      //*********************************************************************************             
+ 217   2      //GPS»ñÈ¡³É¹¦»òÕß³¬Ê±: ¿ªÊ¼×é°ü GPS|USERID|adc|m_GNGGA
+ 218   2                      if(GPS_GET==1 || GPS_OutTime>180)
+ 219   2                      {       
+ 220   3                              GPS_OutTime=0;                          //GPS³¬Ê±ÇåÁã
+ 221   3                              memset(TX_DATA, '\0',sizeof(TX_DATA));
+ 222   3                              TX_DATA[0] = 'G';
+ 223   3                              TX_DATA[1] = 'P';
+ 224   3                              TX_DATA[2] = 'S';
+ 225   3                              TX_DATA[3] = '|';
+ 226   3                              //Éè±¸ID
+ 227   3                              TX_DATA[4] = ID[0];
+ 228   3                              TX_DATA[5] = ID[1];
+ 229   3                              TX_DATA[6] = ID[2];
+ 230   3                              TX_DATA[7] = ID[3];
+ 231   3                              TX_DATA[8] = ID[4];
+ 232   3                              TX_DATA[9] = ID[5];
+ 233   3                              TX_DATA[10] = ID[6];
+ 234   3                              TX_DATA[11] = '|';
+ 235   3                              //ADC
+ 236   3                              TX_DATA[12] = ADC_value>>8;
+ 237   3                              TX_DATA[13] = ADC_value;
+ 238   3                              TX_DATA[14] = '|';
+ 239   3                              //GPS
+ 240   3                              i=0;
+C51 COMPILER V9.54   MAIN                                                                  04/10/2025 12:43:18 PAGE 5   
+
+ 241   3                              j=15;
+ 242   3                              while(m_GNGGA[i] != '\0' && j<240)
+ 243   3                              {
+ 244   4                                      TX_DATA[j] = m_GNGGA[i];
+ 245   4                                      i++;
+ 246   4                                      j++;
+ 247   4                              }
+ 248   3                                      
+ 249   3      //*********************************************************************************             
+ 250   3      //×é°üÍê³É,¿ªÊ¼·¢ËÍTCPÏûÏ¢ (¶¨Î»ÖÜÆÚÄ¬ÈÏ20Ãë)
+ 251   3                              Serial_SendString(NEWOPEN);      delay_ms(4000);
+ 252   3                              Serial_SendString(URL);          delay_ms(200);
+ 253   3                              Serial_SendString(TCP_READY);delay_ms(200);     
+ 254   3                              Serial_SendString(TX_DATA);  delay_ms(200);
+ 255   3                              Serial_Flag=109;                                        //ÉèÖÃ»ñÈ¡·þÎñÆ÷·µ»Ø¶¨Î»ÖÜÆÚ±êÖ¾Î»
+ 256   3                              Serial_TX(TCP_SEND);
+ 257   3                              _delay=3000;                                            //³¬Ê±3000ºÁÃë
+ 258   3                              while(Serial_Flag==109 && _delay>0)     //µÈ´ý½ÓÊÕÊý¾Ý,µÈ´ý»ñÈ¡¶¨Î»ÖÜÆÚ,Èç¹û»ñÈ¡Ê§°Ü,ËµÃ÷ÁªÍøÒì³£,ÉÏÃæÊý¾ÝÒ
+             -²·¢ËÍÊ§°Ü
+ 259   3                              {
+ 260   4                                      _delay--;
+ 261   4                                      delay_ms(1);
+ 262   4                              }
+ 263   3                              
+ 264   3                              if(Serial_Flag==9)                                              //µÈ´ý½ÓÊÕ¶¨Î»ÖÜÆÚ      
+ 265   3                              {               
+ 266   4                                      if(Sleep_num<10 || Sleep_num>65535)     //ÏÞÖÆ¶¨Î»ÖÜÆÚ´óÐ¡
+ 267   4                                      {
+ 268   5                                              Sleep_num=20;
+ 269   5                                      }       
+ 270   4                                      
+ 271   4                                      if(Sleep_num<=180)                                      //¶¨Î»ÖÜÆÚÐ¡ÓÚ180Ãë²»½øÈë´ý»ú
+ 272   4                                      {
+ 273   5                                              delay_ms((Sleep_num-10)*1000);  //-10ÑÓÊ±»á¸ü¾«×¼Ò»Ð©,¿´Çé¿öÔÙµ÷Õû
+ 274   5                                      }
+ 275   4                                      else
+ 276   4                                      {
+ 277   5                                              MCU_SLEEP();                                    //¶¨Î»ÖÜÆÚ´óÓÚ180Ãë½øÈë´ý»ú
+ 278   5                                      }       
+ 279   4                              }
+ 280   3                              else
+ 281   3                              {
+ 282   4                                      MCU_SLEEP();                                            //»ñÈ¡¶¨Î»ÖÜÆÚÊ§°Ü,½øÈë´ý»ú
+ 283   4                              }
+ 284   3                                      
+ 285   3                      }
+ 286   2                      
+ 287   2                              
+ 288   2      
+ 289   2                                      
+ 290   2      
+ 291   2                      
+ 292   2                      
+ 293   2      
+ 294   2              }//while »¨À¨ºÅ
+ 295   1      }
+ 296          
+ 297          
+ 298          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+C51 COMPILER V9.54   MAIN                                                                  04/10/2025 12:43:18 PAGE 6   
+
+   CODE SIZE        =   1828    ----
+   CONSTANT SIZE    =    189    ----
+   XDATA SIZE       =    272    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

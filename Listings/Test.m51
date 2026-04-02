@@ -1,0 +1,691 @@
+BL51 BANKED LINKER/LOCATER V6.22                                                        04/10/2025  12:43:18  PAGE 1
+
+
+BL51 BANKED LINKER/LOCATER V6.22, INVOKED BY:
+E:\KEIL_V5\C51\BIN\BL51.EXE .\Objects\main.obj, .\Objects\Delay.obj, .\Objects\Serial_4G.obj, .\Objects\AD.obj TO .\Obje
+>> cts\Test PRINT (.\Listings\Test.m51) RAMSIZE (256)
+
+
+MEMORY MODEL: LARGE
+
+
+INPUT MODULES INCLUDED:
+  .\Objects\main.obj (MAIN)
+  .\Objects\Delay.obj (DELAY)
+  .\Objects\Serial_4G.obj (SERIAL_4G)
+  .\Objects\AD.obj (AD)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C_STARTUP)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?COPY)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?CLDPTR)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?CLDOPTR)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?ILDIX)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?LMUL)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?ULDIV)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?ULCMP)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?LSTXDATA)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?LSTKXDATA)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C?MEMSET)
+  E:\KEIL_V5\C51\LIB\C51L.LIB (?C_INIT)
+
+
+LINK MAP OF MODULE:  .\Objects\Test (MAIN)
+
+
+            TYPE    BASE      LENGTH    RELOCATION   SEGMENT NAME
+            -----------------------------------------------------
+
+            * * * * * * *   D A T A   M E M O R Y   * * * * * * *
+            REG     0000H     0008H     ABSOLUTE     "REG BANK 0"
+            IDATA   0008H     0001H     UNIT         ?STACK
+
+            * * * * * * *  X D A T A   M E M O R Y  * * * * * * *
+            XDATA   0000H     016AH     UNIT         ?XD?SERIAL_4G
+            XDATA   016AH     0110H     UNIT         ?XD?MAIN
+            XDATA   027AH     0009H     UNIT         ?XD?_GETPOW?SERIAL_4G
+            XDATA   0283H     0007H     UNIT         ?XD?AD
+            XDATA   028AH     0006H     UNIT         ?XD?_SERIAL_NUM?SERIAL_4G
+            XDATA   0290H     0004H     UNIT         _XDATA_GROUP_
+
+            * * * * * * *   C O D E   M E M O R Y   * * * * * * *
+            CODE    0000H     0003H     ABSOLUTE     
+            CODE    0003H     001EH     UNIT         ?PR?AD_INIT?AD
+                    0021H     0002H                  *** GAP ***
+            CODE    0023H     0003H     ABSOLUTE     
+            CODE    0026H     0003H     UNIT         ?CO?SERIAL_4G
+                    0029H     0002H                  *** GAP ***
+            CODE    002BH     0003H     ABSOLUTE     
+            CODE    002EH     0021H     UNIT         ?C_INITSEG
+                    004FH     0004H                  *** GAP ***
+            CODE    0053H     0003H     ABSOLUTE     
+            CODE    0056H     046DH     UNIT         ?PR?MAIN?MAIN
+            CODE    04C3H     02E9H     UNIT         ?C?LIB_CODE
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 2
+
+
+            CODE    07ACH     0246H     UNIT         ?PR?SERIAL_4G_ISR?SERIAL_4G
+            CODE    09F2H     0145H     UNIT         ?PR?MCU_SLEEP?MAIN
+            CODE    0B37H     0129H     UNIT         ?PR?GPS_4G_INIT?MAIN
+            CODE    0C60H     00BDH     UNIT         ?CO?MAIN
+            CODE    0D1DH     008CH     UNIT         ?C_C51STARTUP
+            CODE    0DA9H     0060H     UNIT         ?PR?_SERIAL_NUM?SERIAL_4G
+            CODE    0E09H     004EH     UNIT         ?PR?_GETPOW?SERIAL_4G
+            CODE    0E57H     0049H     UNIT         ?PR?ADC_HANDLER?AD
+            CODE    0EA0H     0036H     UNIT         ?PR?INT2_ISR?MAIN
+            CODE    0ED6H     0033H     UNIT         ?PR?_SERIAL_SENDSTRING?SERIAL_4G
+            CODE    0F09H     002EH     UNIT         ?PR?SERIAL_4G_INIT?SERIAL_4G
+            CODE    0F37H     0015H     UNIT         ?PR?_DELAY_MS?DELAY
+            CODE    0F4CH     0013H     UNIT         ?PR?_LED?MAIN
+            CODE    0F5FH     0008H     UNIT         ?PR?_SERIAL_TX?SERIAL_4G
+
+
+
+OVERLAY MAP OF MODULE:   .\Objects\Test (MAIN)
+
+
+SEGMENT                                    XDATA_GROUP
+  +--> CALLED SEGMENT                    START    LENGTH
+--------------------------------------------------------
+?PR?SERIAL_4G_ISR?SERIAL_4G              0290H    0001H
+
+*** NEW ROOT ***************************************************
+
+?C_C51STARTUP                            -----    -----
+  +--> ?PR?MAIN?MAIN
+  +--> ?C_INITSEG
+
+?PR?MAIN?MAIN                            -----    -----
+  +--> ?PR?_DELAY_MS?DELAY
+  +--> ?PR?_LED?MAIN
+  +--> ?PR?AD_INIT?AD
+  +--> ?PR?SERIAL_4G_INIT?SERIAL_4G
+  +--> ?PR?_SERIAL_TX?SERIAL_4G
+  +--> ?PR?GPS_4G_INIT?MAIN
+  +--> ?CO?MAIN
+  +--> ?PR?_SERIAL_SENDSTRING?SERIAL_4G
+  +--> ?PR?MCU_SLEEP?MAIN
+
+?PR?GPS_4G_INIT?MAIN                     -----    -----
+  +--> ?PR?_DELAY_MS?DELAY
+  +--> ?PR?_LED?MAIN
+  +--> ?CO?MAIN
+  +--> ?PR?_SERIAL_SENDSTRING?SERIAL_4G
+
+?PR?_SERIAL_SENDSTRING?SERIAL_4G         0291H    0003H
+  +--> ?PR?_SERIAL_TX?SERIAL_4G
+
+?PR?MCU_SLEEP?MAIN                       -----    -----
+  +--> ?CO?MAIN
+  +--> ?PR?_SERIAL_SENDSTRING?SERIAL_4G
+  +--> ?PR?_DELAY_MS?DELAY
+  +--> ?PR?_LED?MAIN
+  +--> ?PR?AD_INIT?AD
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 3
+
+
+  +--> ?PR?SERIAL_4G_INIT?SERIAL_4G
+  +--> ?PR?GPS_4G_INIT?MAIN
+
+
+
+SYMBOL TABLE OF MODULE:  .\Objects\Test (MAIN)
+
+  VALUE           TYPE          NAME
+  ----------------------------------
+
+  -------         MODULE        MAIN
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:00B2H         PUBLIC        P3M0
+  D:0090H         PUBLIC        P1
+  D:00B1H         PUBLIC        P3M1
+  D:00A0H         PUBLIC        P2
+  D:00CAH         PUBLIC        P5M0
+  D:00B0H         PUBLIC        P3
+  D:00ABH         PUBLIC        WKTCH
+  D:00C9H         PUBLIC        P5M1
+  D:00C0H         PUBLIC        P4
+  D:00C8H         PUBLIC        P5
+  D:00E8H         PUBLIC        P6
+  B:00A8H.7       PUBLIC        EA
+  D:00F8H         PUBLIC        P7
+  D:00AAH         PUBLIC        WKTCL
+  X:016AH         PUBLIC        abcd
+  X:016EH         PUBLIC        ID
+  D:00A8H         PUBLIC        IE
+  X:0171H         PUBLIC        GPS_RECV_Num
+  X:0172H         PUBLIC        GPS_OutTime
+  D:008FH         PUBLIC        INTCLKO
+  D:00B8H         PUBLIC        IP
+  X:0174H         PUBLIC        m_num
+  D:00D8H         PUBLIC        CCON
+  C:0056H         PUBLIC        main
+  X:0178H         PUBLIC        TX_DATA
+  X:0277H         PUBLIC        GPS_GET
+  C:0EA0H         PUBLIC        INT2_Isr
+  D:0087H         PUBLIC        PCON
+  D:0098H         PUBLIC        SCON
+  D:0088H         PUBLIC        TCON
+  C:0F55H         PUBLIC        _led
+  B:00B0H.3       PUBLIC        P33
+  B:00C8H.5       PUBLIC        P55
+  C:0B37H         PUBLIC        GPS_4G_Init
+  C:09F2H         PUBLIC        MCU_SLEEP
+  X:0278H         PUBLIC        _delay
+  D:00D0H         PUBLIC        PSW
+  -------         PROC          L?0036
+  -------         ENDPROC       L?0036
+  -------         PROC          _LED
+  D:0007H         SYMBOL        x
+  C:0F55H         LINE#         45
+  C:0F55H         LINE#         46
+  C:0F55H         LINE#         47
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 4
+
+
+  C:0F5CH         LINE#         48
+  C:0F5EH         LINE#         49
+  -------         ENDPROC       _LED
+  -------         PROC          GPS_4G_INIT
+  C:0B37H         LINE#         52
+  C:0B37H         LINE#         53
+  C:0B37H         LINE#         55
+  C:0B39H         LINE#         56
+  C:0B40H         LINE#         59
+  C:0B45H         LINE#         60
+  C:0B4DH         LINE#         61
+  C:0B62H         LINE#         62
+  C:0B62H         LINE#         63
+  C:0B7AH         LINE#         64
+  C:0B88H         LINE#         65
+  C:0B8AH         LINE#         66
+  C:0B8FH         LINE#         69
+  C:0B9FH         LINE#         70
+  C:0BAFH         LINE#         71
+  C:0BBFH         LINE#         74
+  C:0BCFH         LINE#         75
+  C:0BDFH         LINE#         78
+  C:0BEFH         LINE#         79
+  C:0BF4H         LINE#         80
+  C:0BFDH         LINE#         81
+  C:0C06H         LINE#         82
+  C:0C1BH         LINE#         83
+  C:0C1BH         LINE#         84
+  C:0C33H         LINE#         85
+  C:0C4BH         LINE#         86
+  C:0C59H         LINE#         87
+  C:0C5BH         LINE#         88
+  -------         ENDPROC       GPS_4G_INIT
+  -------         PROC          MCU_SLEEP
+  C:09F2H         LINE#         94
+  C:09F2H         LINE#         95
+  C:09F2H         LINE#         98
+  C:0A02H         LINE#         99
+  C:0A12H         LINE#         100
+  C:0A22H         LINE#         102
+  C:0A2CH         LINE#         103
+  C:0A2EH         LINE#         104
+  C:0A35H         LINE#         105
+  C:0A37H         LINE#         106
+  C:0A59H         LINE#         107
+  C:0A59H         LINE#         108
+  C:0A78H         LINE#         109
+  C:0A79H         LINE#         110
+  C:0A7AH         LINE#         111
+  C:0A7BH         LINE#         112
+  C:0A7CH         LINE#         113
+  C:0A7FH         LINE#         114
+  C:0A80H         LINE#         115
+  C:0A81H         LINE#         116
+  C:0A82H         LINE#         117
+  C:0A83H         LINE#         118
+  C:0A85H         LINE#         119
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 5
+
+
+  C:0A9FH         LINE#         120
+  C:0A9FH         LINE#         121
+  C:0ACFH         LINE#         122
+  C:0AFFH         LINE#         123
+  C:0AFFH         LINE#         126
+  C:0B06H         LINE#         127
+  C:0B0CH         LINE#         128
+  C:0B12H         LINE#         129
+  C:0B12H         LINE#         130
+  C:0B12H         LINE#         131
+  C:0B15H         LINE#         132
+  C:0B18H         LINE#         133
+  C:0B1AH         LINE#         134
+  C:0B1DH         LINE#         135
+  C:0B20H         LINE#         136
+  C:0B2EH         LINE#         138
+  C:0B31H         LINE#         139
+  C:0B34H         LINE#         141
+  -------         ENDPROC       MCU_SLEEP
+  -------         PROC          INT2_ISR
+  C:0EA0H         LINE#         144
+  C:0EB7H         LINE#         146
+  C:0EC1H         LINE#         147
+  -------         ENDPROC       INT2_ISR
+  -------         PROC          MAIN
+  -------         DO            
+  D:0007H         SYMBOL        i
+  D:0006H         SYMBOL        j
+  -------         ENDDO         
+  C:0056H         LINE#         149
+  C:0056H         LINE#         150
+  C:0056H         LINE#         153
+  C:005DH         LINE#         154
+  C:0063H         LINE#         155
+  C:0069H         LINE#         156
+  C:0073H         LINE#         157
+  C:0074H         LINE#         158
+  C:0074H         LINE#         159
+  C:0077H         LINE#         160
+  C:0079H         LINE#         161
+  C:007CH         LINE#         162
+  C:007FH         LINE#         163
+  C:0082H         LINE#         164
+  C:0090H         LINE#         166
+  C:0093H         LINE#         167
+  C:0096H         LINE#         170
+  C:00E7H         LINE#         171
+  C:012DH         LINE#         172
+  C:017EH         LINE#         173
+  C:01C4H         LINE#         176
+  C:01C7H         LINE#         178
+  C:01C7H         LINE#         179
+  C:01C7H         LINE#         181
+  C:01CCH         LINE#         182
+  C:01D2H         LINE#         183
+  C:01D9H         LINE#         184
+  C:01F1H         LINE#         185
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 6
+
+
+  C:0209H         LINE#         187
+  C:0211H         LINE#         188
+  C:0211H         LINE#         189
+  C:021AH         LINE#         190
+  C:0223H         LINE#         191
+  C:0231H         LINE#         192
+  C:0231H         LINE#         193
+  C:0249H         LINE#         194
+  C:024BH         LINE#         195
+  C:0254H         LINE#         196
+  C:0254H         LINE#         197
+  C:025CH         LINE#         198
+  C:025CH         LINE#         200
+  C:0274H         LINE#         201
+  C:027DH         LINE#         202
+  C:027DH         LINE#         204
+  C:0295H         LINE#         205
+  C:029AH         LINE#         206
+  C:02A0H         LINE#         207
+  C:02A5H         LINE#         208
+  C:02C7H         LINE#         209
+  C:02C7H         LINE#         210
+  C:02CCH         LINE#         211
+  C:02D1H         LINE#         212
+  C:02D1H         LINE#         213
+  C:02D1H         LINE#         214
+  C:02D1H         LINE#         215
+  C:02DFH         LINE#         218
+  C:02F9H         LINE#         219
+  C:02F9H         LINE#         220
+  C:0300H         LINE#         221
+  C:030DH         LINE#         222
+  C:0313H         LINE#         223
+  C:0317H         LINE#         224
+  C:031BH         LINE#         225
+  C:031FH         LINE#         227
+  C:0331H         LINE#         228
+  C:033BH         LINE#         229
+  C:0345H         LINE#         230
+  C:034FH         LINE#         231
+  C:0359H         LINE#         232
+  C:0363H         LINE#         233
+  C:036DH         LINE#         234
+  C:0371H         LINE#         236
+  C:037EH         LINE#         237
+  C:0381H         LINE#         238
+  C:0385H         LINE#         240
+  C:0387H         LINE#         241
+  C:0389H         LINE#         242
+  C:039DH         LINE#         243
+  C:039DH         LINE#         244
+  C:03A9H         LINE#         245
+  C:03AAH         LINE#         246
+  C:03ABH         LINE#         247
+  C:03ADH         LINE#         251
+  C:03BDH         LINE#         252
+  C:03CDH         LINE#         253
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 7
+
+
+  C:03DDH         LINE#         254
+  C:03EDH         LINE#         255
+  C:03F3H         LINE#         256
+  C:03F8H         LINE#         257
+  C:0402H         LINE#         258
+  C:0418H         LINE#         259
+  C:0418H         LINE#         260
+  C:0424H         LINE#         261
+  C:042BH         LINE#         262
+  C:042DH         LINE#         264
+  C:0438H         LINE#         265
+  C:0438H         LINE#         266
+  C:0467H         LINE#         267
+  C:0467H         LINE#         268
+  C:0471H         LINE#         269
+  C:0471H         LINE#         271
+  C:048BH         LINE#         272
+  C:048BH         LINE#         273
+  C:04B4H         LINE#         274
+  C:04B7H         LINE#         276
+  C:04B7H         LINE#         277
+  C:04BAH         LINE#         278
+  C:04BAH         LINE#         279
+  C:04BDH         LINE#         281
+  C:04BDH         LINE#         282
+  C:04C0H         LINE#         283
+  C:04C0H         LINE#         285
+  C:04C0H         LINE#         294
+  -------         ENDPROC       MAIN
+  -------         ENDMOD        MAIN
+
+  -------         MODULE        DELAY
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  C:0F37H         PUBLIC        _delay_ms
+  -------         PROC          _DELAY_MS
+  D:0006H         SYMBOL        x
+  -------         DO            
+  D:0005H         SYMBOL        i
+  D:0004H         SYMBOL        j
+  -------         ENDDO         
+  C:0F37H         LINE#         3
+  C:0F37H         LINE#         4
+  C:0F37H         LINE#         7
+  C:0F41H         LINE#         8
+  C:0F41H         LINE#         9
+  C:0F43H         LINE#         10
+  C:0F45H         LINE#         12
+  C:0F45H         LINE#         13
+  C:0F47H         LINE#         14
+  C:0F49H         LINE#         15
+  C:0F4BH         LINE#         17
+  -------         ENDPROC       _DELAY_MS
+  -------         ENDMOD        DELAY
+
+  -------         MODULE        SERIAL_4G
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 8
+
+
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  D:00C0H         PUBLIC        P4
+  D:00C8H         PUBLIC        P5
+  D:00E8H         PUBLIC        P6
+  D:00F8H         PUBLIC        P7
+  D:00A8H         PUBLIC        IE
+  X:0000H         PUBLIC        m_4G_i
+  B:00A8H.4       PUBLIC        ES
+  D:00B8H         PUBLIC        IP
+  B:0098H.0       PUBLIC        RI
+  B:0098H.1       PUBLIC        TI
+  D:00D8H         PUBLIC        CCON
+  X:0001H         PUBLIC        m_4G_Data
+  X:0100H         PUBLIC        Sleep_num
+  D:0099H         PUBLIC        SBUF
+  X:0104H         PUBLIC        m_GNGGA
+  D:0098H         PUBLIC        SCON
+  D:0089H         PUBLIC        TMOD
+  D:0088H         PUBLIC        TCON
+  C:0F09H         PUBLIC        Serial_4G_Init
+  X:0168H         PUBLIC        Serial_Flag
+  D:008EH         PUBLIC        AUXR
+  X:0169H         PUBLIC        m_4G_Len
+  B:00A8H.3       PUBLIC        ET1
+  C:0ED6H         PUBLIC        _Serial_SendString
+  D:008DH         PUBLIC        TH1
+  C:07ACH         PUBLIC        Serial_4G_Isr
+  D:008BH         PUBLIC        TL1
+  B:0088H.6       PUBLIC        TR1
+  C:0E09H         PUBLIC        _GetPow
+  C:0F5FH         PUBLIC        _Serial_TX
+  C:0DA9H         PUBLIC        _Serial_Num
+  D:00D0H         PUBLIC        PSW
+  -------         PROC          SERIAL_4G_ISR
+  -------         DO            
+  X:0290H         SYMBOL        Byte
+  -------         ENDDO         
+  C:07ACH         LINE#         16
+  C:07C9H         LINE#         19
+  C:07CFH         LINE#         20
+  C:07CFH         LINE#         21
+  C:07D5H         LINE#         22
+  C:07D7H         LINE#         25
+  C:07E1H         LINE#         26
+  C:07E1H         LINE#         27
+  C:07F0H         LINE#         28
+  C:07F5H         LINE#         29
+  C:07F5H         LINE#         30
+  C:0809H         LINE#         31
+  C:080FH         LINE#         35
+  C:0837H         LINE#         36
+  C:0837H         LINE#         37
+  C:083CH         LINE#         38
+  C:083CH         LINE#         39
+  C:0849H         LINE#         40
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 9
+
+
+  C:085FH         LINE#         41
+  C:0867H         LINE#         42
+  C:086DH         LINE#         43
+  C:086DH         LINE#         44
+  C:086DH         LINE#         47
+  C:0883H         LINE#         48
+  C:0883H         LINE#         49
+  C:088BH         LINE#         50
+  C:088BH         LINE#         51
+  C:0895H         LINE#         52
+  C:08D4H         LINE#         53
+  C:08DAH         LINE#         54
+  C:08DAH         LINE#         55
+  C:08DAH         LINE#         58
+  C:08F1H         LINE#         59
+  C:08F1H         LINE#         60
+  C:08F7H         LINE#         61
+  C:08F7H         LINE#         64
+  C:0935H         LINE#         66
+  C:0935H         LINE#         67
+  C:093BH         LINE#         68
+  C:093BH         LINE#         72
+  C:0945H         LINE#         73
+  C:0945H         LINE#         74
+  C:09B4H         LINE#         76
+  C:09B4H         LINE#         77
+  C:09BAH         LINE#         78
+  C:09BAH         LINE#         79
+  C:09BAH         LINE#         82
+  C:09C3H         LINE#         83
+  C:09C3H         LINE#         84
+  C:09D2H         LINE#         85
+  C:09D7H         LINE#         86
+  C:09D7H         LINE#         89
+  C:09D7H         LINE#         90
+  -------         ENDPROC       SERIAL_4G_ISR
+  -------         PROC          SERIAL_4G_INIT
+  C:0F09H         LINE#         92
+  C:0F09H         LINE#         93
+  C:0F09H         LINE#         94
+  C:0F0CH         LINE#         95
+  C:0F0FH         LINE#         96
+  C:0F12H         LINE#         97
+  C:0F15H         LINE#         98
+  C:0F18H         LINE#         99
+  C:0F1BH         LINE#         100
+  C:0F1DH         LINE#         101
+  C:0F1FH         LINE#         102
+  C:0F21H         LINE#         104
+  C:0F26H         LINE#         105
+  C:0F2AH         LINE#         106
+  -------         ENDPROC       SERIAL_4G_INIT
+  -------         PROC          _SERIAL_TX
+  D:0007H         SYMBOL        Byte
+  C:0F5FH         LINE#         109
+  C:0F5FH         LINE#         110
+  C:0F5FH         LINE#         111
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 10
+
+
+  C:0F61H         LINE#         112
+  C:0F64H         LINE#         113
+  C:0F66H         LINE#         114
+  -------         ENDPROC       _SERIAL_TX
+  -------         PROC          _SERIAL_SENDSTRING
+  X:0291H         SYMBOL        String
+  -------         DO            
+  D:0006H         SYMBOL        i
+  -------         ENDDO         
+  C:0ED6H         LINE#         117
+  C:0EE1H         LINE#         118
+  C:0EE1H         LINE#         121
+  C:0EF9H         LINE#         122
+  C:0EF9H         LINE#         123
+  C:0EFCH         LINE#         124
+  C:0EFFH         LINE#         125
+  C:0F04H         LINE#         126
+  -------         ENDPROC       _SERIAL_SENDSTRING
+  -------         PROC          _GETPOW
+  X:027AH         SYMBOL        x
+  X:027EH         SYMBOL        y
+  -------         DO            
+  X:027FH         SYMBOL        t
+  -------         ENDDO         
+  C:0E09H         LINE#         130
+  C:0E0FH         LINE#         131
+  C:0E0FH         LINE#         132
+  C:0E19H         LINE#         133
+  C:0E23H         LINE#         134
+  C:0E23H         LINE#         135
+  C:0E46H         LINE#         136
+  C:0E48H         LINE#         137
+  C:0E56H         LINE#         138
+  -------         ENDPROC       _GETPOW
+  -------         PROC          _SERIAL_NUM
+  X:028AH         SYMBOL        d
+  X:028EH         SYMBOL        len
+  -------         DO            
+  X:028FH         SYMBOL        i
+  -------         ENDDO         
+  C:0DA9H         LINE#         140
+  C:0DAFH         LINE#         141
+  C:0DAFH         LINE#         143
+  C:0DC0H         LINE#         144
+  C:0DC0H         LINE#         145
+  C:0DFCH         LINE#         146
+  C:0E04H         LINE#         147
+  -------         ENDPROC       _SERIAL_NUM
+  -------         ENDMOD        SERIAL_4G
+
+  -------         MODULE        AD
+  C:0000H         SYMBOL        _ICE_DUMMY_
+  D:0080H         PUBLIC        P0
+  D:0090H         PUBLIC        P1
+  D:00A0H         PUBLIC        P2
+  D:00B0H         PUBLIC        P3
+  D:00C0H         PUBLIC        P4
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 11
+
+
+  D:00C8H         PUBLIC        P5
+  D:00E8H         PUBLIC        P6
+  D:00F8H         PUBLIC        P7
+  X:0283H         PUBLIC        ADC_CHS
+  B:00A8H.5       PUBLIC        EADC
+  D:00A8H         PUBLIC        IE
+  D:00BDH         PUBLIC        ADC_RES
+  D:00B8H         PUBLIC        IP
+  D:00DEH         PUBLIC        ADCCFG
+  D:00D8H         PUBLIC        CCON
+  D:00BCH         PUBLIC        ADC_CONTR
+  D:0098H         PUBLIC        SCON
+  D:0088H         PUBLIC        TCON
+  X:0284H         PUBLIC        ADC_EPWMT
+  X:0285H         PUBLIC        ADC_POWER
+  X:0286H         PUBLIC        ADC_START
+  X:0287H         PUBLIC        ADC_FLAG
+  X:0288H         PUBLIC        ADC_value
+  D:00BEH         PUBLIC        ADC_RESL
+  C:0E57H         PUBLIC        ADC_Handler
+  D:00D0H         PUBLIC        PSW
+  C:0003H         PUBLIC        AD_Init
+  -------         PROC          AD_INIT
+  C:0003H         LINE#         12
+  C:0003H         LINE#         13
+  C:0003H         LINE#         14
+  C:0009H         LINE#         15
+  C:000CH         LINE#         16
+  C:001EH         LINE#         17
+  C:0020H         LINE#         18
+  -------         ENDPROC       AD_INIT
+  -------         PROC          ADC_HANDLER
+  C:0E57H         LINE#         21
+  C:0E66H         LINE#         24
+  C:0E84H         LINE#         25
+  C:0E93H         LINE#         26
+  -------         ENDPROC       ADC_HANDLER
+  -------         ENDMOD        AD
+
+  -------         MODULE        ?C?COPY
+  C:0593H         PUBLIC        ?C?COPY
+  -------         ENDMOD        ?C?COPY
+
+  -------         MODULE        ?C?CLDPTR
+  C:05B9H         PUBLIC        ?C?CLDPTR
+  -------         ENDMOD        ?C?CLDPTR
+
+  -------         MODULE        ?C?CLDOPTR
+  C:05D2H         PUBLIC        ?C?CLDOPTR
+  -------         ENDMOD        ?C?CLDOPTR
+
+  -------         MODULE        ?C?ILDIX
+  C:05FFH         PUBLIC        ?C?ILDIX
+  -------         ENDMOD        ?C?ILDIX
+
+  -------         MODULE        ?C?LMUL
+  C:0615H         PUBLIC        ?C?LMUL
+BL51 BANKED LINKER/LOCATER V6.22                                                      04/10/2025  12:43:18  PAGE 12
+
+
+  -------         ENDMOD        ?C?LMUL
+
+  -------         MODULE        ?C?ULDIV
+  C:06A0H         PUBLIC        ?C?ULDIV
+  -------         ENDMOD        ?C?ULDIV
+
+  -------         MODULE        ?C?ULCMP
+  C:0732H         PUBLIC        ?C?ULCMP
+  -------         ENDMOD        ?C?ULCMP
+
+  -------         MODULE        ?C?LSTXDATA
+  C:0743H         PUBLIC        ?C?LSTXDATA
+  -------         ENDMOD        ?C?LSTXDATA
+
+  -------         MODULE        ?C?LSTKXDATA
+  C:074FH         PUBLIC        ?C?LSTKXDATA
+  -------         ENDMOD        ?C?LSTKXDATA
+
+  -------         MODULE        ?C?MEMSET
+  C:0780H         PUBLIC        ?C?MEMSET
+  -------         ENDMOD        ?C?MEMSET
+
+*** WARNING L16: UNCALLED SEGMENT, IGNORED FOR OVERLAY PROCESS
+    SEGMENT: ?PR?_SERIAL_NUM?SERIAL_4G
+
+Program Size: data=9.0 xdata=660 code=3935
+LINK/LOCATE RUN COMPLETE.  1 WARNING(S),  0 ERROR(S)

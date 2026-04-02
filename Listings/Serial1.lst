@@ -1,0 +1,92 @@
+C51 COMPILER V9.54   SERIAL1                                                               03/25/2025 11:29:10 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE SERIAL1
+OBJECT MODULE PLACED IN .\Objects\Serial1.obj
+COMPILER INVOKED BY: E:\Keil_v5\C51\BIN\C51.EXE Serial1.c LARGE OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\List
+                    -ings\Serial1.lst) OBJECT(.\Objects\Serial1.obj)
+
+line level    source
+
+   1          //金角大王: 4G模块驱动,2025-03-25
+   2          #include "STC8G.h"
+   3          #include <stdio.h>
+   4          #include <stdarg.h>
+   5          #include "string.h"
+   6          
+   7          uint8_t Seril_4G = 0;   //0未联网,1联网成功
+   8          uint8_t RxData;
+   9          uint8_t pRxPacket;
+  10          char m_Data[255];
+  11          
+  12          void Serial1_Isr(void) interrupt 4
+  13          {
+  14   1              if (TI)                         //检测串口1发送中断
+  15   1              {
+  16   2                      TI = 0;                 //清除串口1发送中断请求位
+  17   2              }
+  18   1              
+  19   1              if (RI)                         //检测串口1接收中断
+  20   1              {               
+  21   2                      RxData = SBUF;                                                  //收到1个字节数据
+  22   2                      if(RxData == '+')                                               //找到包头
+  23   2                      {
+  24   3                              memset(m_Data, 0, 255);                         //清空缓冲区
+  25   3                              pRxPacket = 0;                                          //游标归零
+  26   3                      }
+  27   2                      
+  28   2                      m_Data[pRxPacket] = RxData;                             //添加数据
+  29   2                      pRxPacket++;                                                    //游标递增
+  30   2                      
+  31   2                      //标记符
+  32   2                      //+CEREG: 1, "31a0", "0bd3ec43", 7
+  33   2                      if(m_Data[1]== 'C' && m_Data[2]== 'E' && m_Data[3]== 'R' && m_Data[4]== 'E' && m_Data[5]== 'G')
+  34   2                      {
+  35   3                              //说明联网成功了,其他异常没遇到就不写了.
+  36   3                              Seril_4G = 1;
+  37   3                      }
+  38   2                      
+  39   2                      //防止溢出
+  40   2                      if(pRxPacket>=255)
+  41   2                      {
+  42   3                              memset(m_Data, 0, 255);                         //没找到包头则清空缓冲区
+  43   3                              pRxPacket = 0;                                          //游标归零
+  44   3                      }               
+  45   2                      
+  46   2                      
+  47   2                      RI = 0;                 //清除串口1接收中断请求位
+  48   2              }
+  49   1      }
+  50          
+  51          
+  52          
+  53          
+  54          void Serial_4G_Init(void)       //115200bps@12.000MHz
+C51 COMPILER V9.54   SERIAL1                                                               03/25/2025 11:29:10 PAGE 2   
+
+  55          {
+  56   1              SCON = 0x50;            //8位数据,可变波特率
+  57   1              AUXR |= 0x40;           //定时器时钟1T模式
+  58   1              AUXR &= 0xFE;           //串口1选择定时器1为波特率发生器
+  59   1              TMOD &= 0x0F;           //设置定时器模式
+  60   1              TL1 = 0xE6;                     //设置定时初始值
+  61   1              TH1 = 0xFF;                     //设置定时初始值
+  62   1              ET1 = 0;                        //禁止定时器中断
+  63   1              TR1 = 1;                        //定时器1开始计时
+  64   1              ES = 1;                         //使能串口1中断
+  65   1      }
+  66          
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    209    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =    258    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

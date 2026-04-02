@@ -1,0 +1,83 @@
+C51 COMPILER V9.54   EEPROM                                                                04/06/2025 11:13:05 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE EEPROM
+OBJECT MODULE PLACED IN .\Objects\EEPROM.obj
+COMPILER INVOKED BY: E:\Keil_v5\C51\BIN\C51.EXE EEPROM.c LARGE OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\Listi
+                    -ngs\EEPROM.lst) OBJECT(.\Objects\EEPROM.obj)
+
+line level    source
+
+   1          #include <REGX52.H>
+   2          #include <intrins.h>
+   3          sfr IAP_DATA    =       0xC2;
+   4          sfr IAP_ADDRH   =       0xC3;
+   5          sfr IAP_ADDRL   =       0xC4;
+   6          sfr IAP_CMD             =       0xC5;   //01读 10写 11擦除
+   7          sfr IAP_TRIG    =       0xC6;   //触发寄存器
+   8          sfr     IAP_CONTR       =       0xC7;   //IAP使能寄存器
+   9          sfr IAP_TPS             =       0xF5;   //12M频率就设置12
+  10          
+  11          
+  12          char EEPROM_Read(int addr)
+  13          {
+  14   1              char x;
+  15   1              IAP_CONTR = 0x80;               //使能
+  16   1              IAP_CMD = 0x01;
+  17   1              IAP_TPS = 12;
+  18   1              IAP_ADDRH = addr>>8;
+  19   1              IAP_ADDRL = addr;       
+  20   1              IAP_TRIG = 0x5A;                //触发
+  21   1              IAP_TRIG = 0xA5;                //触发
+  22   1              _nop_();        
+  23   1              x = IAP_DATA;
+  24   1              IAP_CONTR = 0x00;               //失能
+  25   1              return x;
+  26   1      }
+  27          
+  28          void EEPROM_Write(int addr,char x)
+  29          {
+  30   1              IAP_CONTR = 0x80;               //使能
+  31   1              IAP_CMD = 0x02;
+  32   1              IAP_TPS = 12;
+  33   1              IAP_ADDRH = addr>>8;
+  34   1              IAP_ADDRL = addr;
+  35   1              IAP_DATA = x;
+  36   1              IAP_TRIG = 0x5A;                //触发
+  37   1              IAP_TRIG = 0xA5;                //触发
+  38   1              _nop_();        
+  39   1              IAP_CONTR = 0x00;               //失能
+  40   1      }
+  41          
+  42          /*
+  43          擦除范围,STC8G1K08共有8页,每页512字节,共4096个字节(4k)
+  44          0x00;0x200;0x400;0x600;0x800;0xA00;0xC00;0xE00
+  45          */
+  46          void EEPROM_Clear(int addr)
+  47          {
+  48   1              IAP_CONTR = 0x80;               //使能
+  49   1              IAP_TPS = 12;
+  50   1              IAP_CMD = 0x03;                 //擦除页
+  51   1              IAP_ADDRH = addr>>8;
+  52   1              IAP_ADDRL = addr;       
+  53   1              IAP_TRIG = 0x5A;                //触发
+  54   1              IAP_TRIG = 0xA5;                //触发
+C51 COMPILER V9.54   EEPROM                                                                04/06/2025 11:13:05 PAGE 2   
+
+  55   1              _nop_();        
+  56   1              IAP_CONTR = 0x00;               //失能
+  57   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    102    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

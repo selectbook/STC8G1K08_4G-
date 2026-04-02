@@ -1,0 +1,89 @@
+C51 COMPILER V9.54   SERIAL_GPS                                                            04/04/2025 11:12:00 PAGE 1   
+
+
+C51 COMPILER V9.54, COMPILATION OF MODULE SERIAL_GPS
+OBJECT MODULE PLACED IN .\Objects\Serial_GPS.obj
+COMPILER INVOKED BY: E:\Keil_v5\C51\BIN\C51.EXE Serial_GPS.c LARGE OPTIMIZE(8,SPEED) BROWSE DEBUG OBJECTEXTEND PRINT(.\L
+                    -istings\Serial_GPS.lst) OBJECT(.\Objects\Serial_GPS.obj)
+
+line level    source
+
+   1          //金角大王: 4G模块驱动,2025-03-25
+   2          #include "STC8G.h"
+   3          #include <stdio.h>
+   4          #include <stdarg.h>
+   5          #include "string.h"
+   6          
+   7          uint8_t m_GPS_i;
+   8          char    m_GPS_Data[255];
+   9          char    GNGGA[255];
+  10          
+  11          
+  12          void Serila_GPS_Isr(void) interrupt 8
+  13          {
+  14   1              if (S2CON & 0x02)       //检测串口2发送中断
+  15   1              {
+  16   2                      S2CON &= ~0x02; //清除串口2发送中断请求位
+  17   2              }
+  18   1              if (S2CON & 0x01)       //检测串口2接收中断
+  19   1              {
+  20   2      //************************************************************************
+  21   2                      if(SBUF == '$')                                         //找到包头
+  22   2                      {
+  23   3                              memset(m_GPS_Data, 0, 255);             //清空缓冲区
+  24   3                              m_GPS_i = 0;                                    //游标归零
+  25   3                      }
+  26   2                      
+  27   2                      m_GPS_Data[m_GPS_i] = SBUF;                     //添加数据
+  28   2                      m_GPS_i++;                                                      //游标递增
+  29   2                      
+  30   2                      //标记符
+  31   2                      //+CEREG: 1, "31a0", "0bd3ec43", 7
+  32   2                      if(m_GPS_Data[1]== 'G' && m_GPS_Data[2]== 'N' && m_GPS_Data[3]== 'G' && m_GPS_Data[4]== 'G' && m_GPS_Dat
+             -a[5]== 'A')
+  33   2                      {
+  34   3                              if(SBUF == '\n')
+  35   3                              {
+  36   4                                      memset(GNGGA, 0, 255);                                  //先清空
+  37   4                                      memcpy(GNGGA, m_GPS_Data, m_GPS_i);     //保存数据
+  38   4                              }
+  39   3                              
+  40   3                      }
+  41   2                      
+  42   2                      //防止溢出
+  43   2                      if(m_GPS_i>=255)
+  44   2                      {
+  45   3                              memset(m_GPS_Data, 0, 255);                                     //没找到包头则清空缓冲区
+  46   3                              m_GPS_i = 0;                                                            //游标归零
+  47   3                      }               
+  48   2                                              
+  49   2      //************************************************************************              
+  50   2                      S2CON &= ~0x01; //清除串口2接收中断请求位
+  51   2              }
+  52   1      }
+  53          
+C51 COMPILER V9.54   SERIAL_GPS                                                            04/04/2025 11:12:00 PAGE 2   
+
+  54          void Serila_GPS_Init(void)      //9600bps@12.000MHz
+  55          {
+  56   1              S2CON = 0x50;           //8位数据,可变波特率
+  57   1              AUXR &= 0xFB;           //定时器时钟12T模式
+  58   1              T2L = 0xE6;                     //设置定时初始值
+  59   1              T2H = 0xFF;                     //设置定时初始值
+  60   1              AUXR |= 0x10;           //定时器2开始计时
+  61   1              IE2 |= 0x01;            //使能串口2中断
+  62   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    243    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =    511    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
